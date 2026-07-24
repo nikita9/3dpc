@@ -31,6 +31,14 @@ python3 -m http.server 8471
 → http://localhost:8471
 
 ## Деплой на Cloud Run
+
+Вручну:
 ```bash
 gcloud run deploy service-3d --source . --region us-west1 --allow-unauthenticated
 ```
+
+Автоматично: пуш у гілку `main` на GitHub запускає
+[`.github/workflows/google-cloudrun-docker.yml`](.github/workflows/google-cloudrun-docker.yml) —
+збирання Docker-образу, пуш в Artifact Registry і деплой на Cloud Run.
+Одноразове налаштування (Workload Identity Federation + секрети GitHub) описане
+в коментарях на початку самого workflow-файлу.
