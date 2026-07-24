@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Основи ПК 2.0 — Інтерактивний 3D Урок</title>
+<meta name="description" content="Інтерактивна 3D-енциклопедія архітектури комп'ютера: досліджуйте компоненти, проходьте екскурсію, спостерігайте за потоками даних і перевіряйте знання в тесті.">
+<meta name="theme-color" content="#020617">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/styles.css">
+<script type="importmap">
+{"imports":{
+  "three":"https://unpkg.com/three@0.173.0/build/three.module.js",
+  "three/addons/":"https://unpkg.com/three@0.173.0/examples/jsm/"
+}}
+</script>
+</head>
+<body>
+
+<div id="loader">
+  <div class="logo">ОСНОВИ <span>ПК</span></div>
+  <div class="bar"><i></i></div>
+  <div class="hint">Завантаження 3D-сцени…</div>
+</div>
+
+<div id="scene"></div>
+<div id="labels"></div>
+<div id="tooltip"></div>
+
+<header>
+  <h1>ОСНОВИ <span>ПК</span> <span class="v">2.0</span></h1>
+  <p>Інтерактивна 3D-енциклопедія архітектури</p>
+</header>
+
+<nav id="modebar" class="glass">
+  <button class="mbtn on" data-mode="explore">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+    Огляд</button>
+  <button class="mbtn" data-mode="tour">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5V6a2 2 0 0 1 2-2h13v13.5"/><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H19"/></svg>
+    Екскурсія</button>
+  <button class="mbtn" data-mode="flow">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12h4l3-8 4 16 3-8h6"/></svg>
+    Потоки</button>
+  <button class="mbtn" data-mode="quiz">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><circle cx="12" cy="12" r="10"/><path d="M12 17h.01"/></svg>
+    Тест</button>
+  <div class="sep"></div>
+  <button class="tbtn on" id="btnRotate" title="Автообертання">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.6-6.3"/><path d="M21 3v6h-6"/></svg>
+  </button>
+  <button class="tbtn on" id="btnLabels" title="Мітки компонентів">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2H2v10l9.3 9.3a2.4 2.4 0 0 0 3.4 0l6.6-6.6a2.4 2.4 0 0 0 0-3.4Z"/><path d="M7 7h.01"/></svg>
+  </button>
+</nav>
+
+<div id="intro">
+  <div class="rule"></div>
+  <h2>Загляньте<br>всередину ПК</h2>
+  <p>Обертайте сцену, наводьте курсор на компоненти та обирайте їх, щоб дізнатися роль кожного в екосистемі комп'ютера. Спробуйте режими <b>Екскурсія</b>, <b>Потоки даних</b> і перевірте себе в <b>Тесті</b>.</p>
+  <div class="keys">
+    <span>🖱 Обертання — ЛКМ</span><span>Масштаб — коліщатко</span><span>Esc — закрити панель</span>
+  </div>
+</div>
+
+<div id="explodeCtl" class="glass">
+  <label>Складання <b id="explodeVal">Зібрано</b></label>
+  <input type="range" id="explodeRange" min="0" max="100" value="0">
+</div>
+
+<div id="hintRotate">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 18l6-6-6-6"/></svg>
+  Обертайте сцену мишею
+</div>
+
+<aside id="panel" class="glass hide" aria-live="polite">
+  <div class="head">
+    <div style="flex:1">
+      <span class="tag" id="pTag"></span>
+      <h2 id="pName"></h2>
+    </div>
+    <button class="x" id="pClose" title="Закрити (Esc)">
+      <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+    </button>
+  </div>
+  <div class="body">
+    <section><h3>Опис</h3><p class="lead" id="pDesc"></p></section>
+    <section><h3>Як це працює</h3><div class="details" id="pDetails"></div></section>
+    <section><h3>Характеристики</h3><table id="pSpecs"></table></section>
+    <section><h3>Цікавий факт</h3>
+      <div class="fact" id="pFact"></div>
+      <button class="factbtn" id="pMoreFact">Ще факт ✦</button>
+    </section>
+    <section><h3>Взаємодіє з</h3><div class="links" id="pLinks"></div></section>
+  </div>
+</aside>
+
+<div id="tour" class="glass hide">
+  <div class="top">
+    <span class="step" id="tStep"></span>
+    <div class="bar"><i id="tBar"></i></div>
+  </div>
+  <h4 id="tTitle"></h4>
+  <p id="tText"></p>
+  <div class="nav">
+    <button class="prev" id="tPrev">← Назад</button>
+    <button class="next" id="tNext">Далі →</button>
+  </div>
+</div>
+
+<div id="flowLegend" class="glass hide">
+  <h4>Потоки в системі</h4>
+  <div class="row"><span class="dot" style="color:#fbbf24;background:#fbbf24"></span><div>Живлення<small>PSU → материнська плата та GPU</small></div></div>
+  <div class="row"><span class="dot" style="color:#34d399;background:#34d399"></span><div>Завантаження даних<small>SSD → оперативна пам'ять</small></div></div>
+  <div class="row"><span class="dot" style="color:#38bdf8;background:#38bdf8"></span><div>Шина пам'яті<small>RAM ⇄ процесор</small></div></div>
+  <div class="row"><span class="dot" style="color:#a78bfa;background:#a78bfa"></span><div>PCI Express<small>CPU → відеокарта</small></div></div>
+  <div class="row"><span class="dot" style="color:#f87171;background:#f87171"></span><div>Тепловідведення<small>CPU → система охолодження</small></div></div>
+</div>
+
+<div id="quiz" class="hide">
+  <div class="card glass" style="position:relative">
+    <button class="close" id="qClose"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+    <div id="qBody"></div>
+  </div>
+</div>
+
+<nav id="dock" class="glass"></nav>
+
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
