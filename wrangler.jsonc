@@ -1,0 +1,10 @@
+// Cloudflare Workers: статичний сайт через Workers Static Assets
+// Деплой: npx wrangler deploy
+{
+  "name": "osnovy-pk",
+  "compatibility_date": "2026-07-01",
+  "assets": {
+    "directory": "./",
+    "html_handling": "auto-trailing-slash"
+  }
+}

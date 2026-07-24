@@ -1,0 +1,9 @@
+.git
+.github
+.claude
+.dockerignore
+.assetsignore
+Dockerfile
+README.md
+wrangler.jsonc
+node_modules

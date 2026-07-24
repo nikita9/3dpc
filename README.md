@@ -30,6 +30,16 @@ python3 -m http.server 8471
 ```
 → http://localhost:8471
 
+## Деплой на Cloudflare Workers
+
+Сайт опубліковано як статичні асети Workers: **https://osnovy-pk.mikehanzco.workers.dev**
+
+```bash
+npx wrangler deploy
+```
+
+Конфігурація — [`wrangler.jsonc`](wrangler.jsonc); службові файли виключаються через [`.assetsignore`](.assetsignore).
+
 ## Деплой на Cloud Run
 
 Вручну:

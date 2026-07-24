@@ -185,6 +185,29 @@ function buildMotherboard() {
   }
   const bat = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.14, 0.03, 20), mat({ color: 0xcbd5e1, metalness: 0.9, roughness: 0.25 }));
   bat.position.set(0.4, 0.09, 1.6); g.add(bat);
+  // 24-pin ATX та 8-pin EPS роз'єми живлення
+  const atx = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.22, 0.62), mat({ color: 0x0f172a, roughness: 0.7 }));
+  atx.position.set(2.42, 0.15, -0.2); g.add(atx);
+  const eps = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.18, 0.16), mat({ color: 0x0f172a, roughness: 0.7 }));
+  eps.position.set(-1.6, 0.13, -2.0); g.add(eps);
+  // SATA-порти
+  for (let i = 0; i < 4; i++) {
+    const sata = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.07, 0.1), mat({ color: i % 2 ? 0x1e3a8a : 0x111827 }));
+    sata.position.set(2.35, 0.1, 0.55 + i * 0.14); g.add(sata);
+  }
+  // основа слота M.2 (під SSD)
+  const m2 = new THREE.Mesh(new THREE.BoxGeometry(0.38, 0.02, 1.2), mat({ color: 0x1e293b }));
+  m2.position.set(0.75, 0.07, 0.9); g.add(m2);
+  // аудіоконденсатори
+  for (let i = 0; i < 3; i++) {
+    const ac = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.045, 0.12, 10), mat({ color: 0xca8a04, metalness: 0.7 }));
+    ac.position.set(-2.05, 0.12, 1.35 + i * 0.16); g.add(ac);
+  }
+  // дрібні мікросхеми
+  for (let i = 0; i < 8; i++) {
+    const chip = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.02, 0.1), mat({ color: 0x111827 }));
+    chip.position.set(-0.4 + Math.random() * 2.2, 0.075, 1.2 + Math.random() * 0.8); g.add(chip);
+  }
   return g;
 }
 
@@ -197,6 +220,14 @@ function buildCpu() {
   pulsers.push({ m: ihsM, phase: 0, speed: 3.0, base: 0.15, amp: 0.22 });
   const die = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.02, 0.42), mat({ color: 0x1d4ed8, metalness: 0.6, roughness: 0.3, emissive: 0x2563eb, emissiveIntensity: 0.5 }));
   die.position.y = 0.105; g.add(die);
+  // SMD-конденсатори по кутах підкладки
+  const smdM = mat({ color: 0x92400e, metalness: 0.4 });
+  [[-0.4, -0.4], [0.4, -0.4], [-0.4, 0.4], [0.4, 0.4]].forEach(([x, z]) => {
+    for (let i = 0; i < 3; i++) {
+      const smd = new THREE.Mesh(new THREE.BoxGeometry(0.035, 0.015, 0.02), smdM);
+      smd.position.set(x, 0.033, z - 0.04 + i * 0.04); g.add(smd);
+    }
+  });
   return g;
 }
 
@@ -222,6 +253,13 @@ function buildCooling() {
   const fan = makeFan(0.5);
   fan.position.set(0, 0.92, 0.55);
   g.add(fan);
+  // декоративна верхня кришка з підсвіченим логотипом
+  const cap = new THREE.Mesh(new THREE.BoxGeometry(1.2, 0.04, 0.9), mat({ color: 0x0f172a, metalness: 0.6, roughness: 0.4 }));
+  cap.position.y = 1.5; g.add(cap);
+  const logoM = mat({ color: 0x0b1220, emissive: 0x22d3ee, emissiveIntensity: 1.2 });
+  const logo = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.015, 0.3), logoM);
+  logo.position.y = 1.53; g.add(logo);
+  pulsers.push({ m: logoM, phase: 1.7, speed: 1.6, base: 1.0, amp: 0.6 });
   return g;
 }
 
@@ -237,6 +275,14 @@ function buildRam() {
     const rgb = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.06, 1.85), rgbM);
     rgb.position.y = 0.5; stick.add(rgb);
     pulsers.push({ m: rgbM, phase: i * 0.9, speed: 1.8, base: 1.1, amp: 0.7 });
+    // золотий контактний гребінець
+    const edge = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.05, 1.85), mat({ color: 0xca8a04, metalness: 1, roughness: 0.2 }));
+    edge.position.y = -0.45; stick.add(edge);
+    // чипи пам'яті, що виглядають з-під радіатора
+    for (let j = 0; j < 4; j++) {
+      const mem = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.16, 0.3), mat({ color: 0x111827 }));
+      mem.position.set(0, -0.18, -0.68 + j * 0.45); stick.add(mem);
+    }
     stick.position.set(i * 0.17, 0, 0);
     g.add(stick);
   }
@@ -261,6 +307,19 @@ function buildGpu() {
   edge.position.set(-0.4, -0.53, 0); g.add(edge);
   const pwr = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.14, 0.18), mat({ color: 0x0f172a }));
   pwr.position.set(0.9, 0.54, 0); g.add(pwr);
+  // задня планка з відеовиходами
+  const bracket = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.98, 0.44), mat({ color: 0x64748b, metalness: 0.9, roughness: 0.3 }));
+  bracket.position.set(-1.48, 0, 0); g.add(bracket);
+  for (let i = 0; i < 3; i++) {
+    const port = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.09, 0.22), mat({ color: 0x111827 }));
+    port.position.set(-1.49, 0.28 - i * 0.28, 0.05); g.add(port);
+  }
+  // радіаторні ребра, помітні між вентиляторами
+  const finM2 = mat({ color: 0x1f2937, metalness: 0.8, roughness: 0.4 });
+  for (let i = 0; i < 9; i++) {
+    const fin = new THREE.Mesh(new THREE.BoxGeometry(0.018, 0.8, 0.34), finM2);
+    fin.position.set(-0.16 + i * 0.04, 0, 0.02); g.add(fin);
+  }
   return g;
 }
 
@@ -287,6 +346,16 @@ function buildPsu() {
     ]);
     g.add(new THREE.Mesh(new THREE.TubeGeometry(curve, 16, 0.045, 8), cableM));
   }
+  // модульні роз'єми на кабельній стінці
+  for (let r = 0; r < 2; r++) for (let c = 0; c < 3; c++) {
+    const sock = new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.14, 0.2), mat({ color: 0x111827 }));
+    sock.position.set(-0.86, -0.28 + r * 0.2, -0.5 + c * 0.26); g.add(sock);
+  }
+  // гніздо 230 В та тумблер
+  const acSock = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.2, 0.04), mat({ color: 0x030712 }));
+  acSock.position.set(0.35, -0.25, -0.76); g.add(acSock);
+  const sw = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.14, 0.04), mat({ color: 0xdc2626, roughness: 0.5 }));
+  sw.position.set(0.02, -0.25, -0.76); g.add(sw);
   return g;
 }
 
@@ -302,6 +371,12 @@ function buildSsd() {
   });
   const conn = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.03, 0.07), mat({ color: 0xca8a04, metalness: 1, roughness: 0.2 }));
   conn.position.set(0, 0, 0.57); g.add(conn);
+  // біла наліпка на радіаторі
+  const label = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.008, 0.5), mat({ color: 0xf8fafc, roughness: 0.9, metalness: 0 }));
+  label.position.set(0, 0.079, -0.05); g.add(label);
+  // гвинт кріплення
+  const screw = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, 0.02, 12), mat({ color: 0x94a3b8, metalness: 0.95, roughness: 0.3 }));
+  screw.position.set(0, 0.02, -0.52); g.add(screw);
   return g;
 }
 
